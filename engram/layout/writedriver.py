@@ -9,7 +9,7 @@ from .cell import Cell
 from .rowcell import Dev, rowcell
 
 
-def write_driver(width: float = 14.0, w_pd: float = 1.0, name: str = "engram_write_driver"
+def write_driver(width: float = 14.0, w_pd: float = 2.0, name: str = "engram_write_driver"
                  ) -> Cell:
     wn, wp = 0.42, 0.55
     n_row = [

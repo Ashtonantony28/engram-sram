@@ -27,7 +27,7 @@ def _track_x(t: tuple[float, float]) -> float:
     return round((t[0] + t[1]) / 2, 4)
 
 
-def precharge(w: float = 0.84, name: str = "engram_precharge") -> Cell:
+def precharge(w: float = 2.0, name: str = "engram_precharge") -> Cell:
     c = Cell(name)
     dx = R.snap(_track_x(T0) - (R.DIFF_ENC_LICON_1 + R.LICON / 2))  # region 0 under T0
     # n-tap row (VDD) at the bottom
