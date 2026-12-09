@@ -1,0 +1,6 @@
+Magic 8.3 revision 711
+Loading DRC CIF style.
+ENGRAM_RULE	3	Core local interconnect spacing < 28 (li.c2)
+ENGRAM_RULE	2	Metal1 width < 28 (met1.1)
+ENGRAM_RULE	1	Metal1 width < 28 (met1.1)
+Total DRC errors found: 6

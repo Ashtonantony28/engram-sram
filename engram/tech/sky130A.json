@@ -1,0 +1,40 @@
+{
+  "name": "sky130A",
+  "pdk_build": "open_pdks 0fe599b2afb6708d281543108caf8310912f54af",
+  "grid_um": 0.005,
+  "vdd_nom": 1.8,
+  "gds_layers": {
+    "nwell": [64, 20], "dnwell": [64, 18], "diff": [65, 20], "tap": [65, 44],
+    "poly": [66, 20], "licon1": [66, 44], "npc": [95, 20],
+    "nsdm": [93, 44], "psdm": [94, 20], "hvi": [75, 20],
+    "li1": [67, 20], "mcon": [67, 44],
+    "met1": [68, 20], "via": [68, 44], "met2": [69, 20], "via2": [69, 44],
+    "met3": [70, 20], "via3": [70, 44], "met4": [71, 20], "via4": [71, 44], "met5": [72, 20],
+    "li1.pin": [67, 16], "met1.pin": [68, 16], "met2.pin": [69, 16],
+    "met3.pin": [70, 16], "met4.pin": [71, 16], "met5.pin": [72, 16],
+    "li1.label": [67, 5], "met1.label": [68, 5], "met2.label": [69, 5],
+    "met3.label": [70, 5], "met4.label": [71, 5], "met5.label": [72, 5],
+    "areaid.core": [81, 2], "areaid.standardc": [81, 4], "prBoundary": [235, 4]
+  },
+  "routing": {
+    "li1":  {"direction": "VERTICAL",   "pitch": 0.46, "offset": 0.23, "width": 0.17},
+    "met1": {"direction": "HORIZONTAL", "pitch": 0.34, "offset": 0.17, "width": 0.14},
+    "met2": {"direction": "VERTICAL",   "pitch": 0.46, "offset": 0.23, "width": 0.14},
+    "met3": {"direction": "HORIZONTAL", "pitch": 0.68, "offset": 0.34, "width": 0.30},
+    "met4": {"direction": "VERTICAL",   "pitch": 0.92, "offset": 0.46, "width": 0.30},
+    "met5": {"direction": "HORIZONTAL", "pitch": 3.40, "offset": 1.70, "width": 1.60}
+  },
+  "pin_layers": ["met3", "met4"],
+  "corners": {
+    "tt_1p80V_25C":  {"process": "tt", "vdd": 1.80, "temp": 25},
+    "ss_1p60V_100C": {"process": "ss", "vdd": 1.60, "temp": 100},
+    "ff_1p95V_n40C": {"process": "ff", "vdd": 1.95, "temp": -40}
+  },
+  "bitcell": {
+    "library": "sky130_fd_bd_sram",
+    "library_repo": "https://github.com/vlsida/sky130_fd_bd_sram.git",
+    "library_commit": "fc63b12883b4bf458ee8c756ba64c37063e1ffb9",
+    "cell": "sky130_fd_bd_sram__sram_sp_cell_opt1",
+    "note": "ADR 0001: foundry cell, legal only in array context; standalone DRC flags ~29 categories"
+  }
+}
