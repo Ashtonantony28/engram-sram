@@ -37,9 +37,11 @@ def cmd_env(args) -> int:
 
 
 def cmd_drc(args) -> int:
-    from engram.verify.magic import DrcPolicy, openram_policy, run_drc
+    from engram.verify.magic import DrcPolicy, foundry_mag_policy, openram_policy, run_drc
 
     policy = {"full": lambda: DrcPolicy("full"),
+              "flat": lambda: DrcPolicy("flat", flatten_top=True),
+              "foundry-mag": lambda: foundry_mag_policy(flatten=True),
               "openram": lambda: openram_policy(blackbox=True),
               "openram-flat": lambda: openram_policy(blackbox=False)}[args.policy]()
     r = run_drc(args.gds, args.top, style=args.style, policy=policy)
@@ -92,6 +94,66 @@ def cmd_baseline(args) -> int:
     return 0 if done else 1
 
 
+def cmd_array(args) -> int:
+    from engram.gen.array import odd_dims, plan_array
+    from engram.gen.gds import write_array_gds
+
+    rows, cols = (int(v) for v in args.size.lower().split("x"))
+    if args.pad:
+        rows, cols = odd_dims(rows, cols)
+    plan = plan_array(rows, cols)
+    out = Path(args.out or f"engram_array_{rows}x{cols}.gds")
+    top = write_array_gds(plan, out)
+    print(f"{top}: {plan.width} x {plan.height} um, {len(plan.placements)} cells -> {out}")
+    if args.lvs:
+        from engram.verify.array_lvs import array_lvs
+
+        r = array_lvs(plan, out.with_suffix(".lvs"))
+        print(f"{r.lvs.summary()}: {r.devices} devices; drain=source devices dropped "
+              f"{r.shorted} (expected {r.shorted_expected})")
+        if not r.ok:
+            return 1
+    if args.drc:
+        from engram.verify.klayout import run_drc
+
+        res = run_drc(out, top, out.with_suffix(".lyrdb"))
+        print(f"KLayout sky130A_mr (feol+beol+offgrid): {res.total} violations")
+        for rule, n in res.categories.most_common():
+            print(f"  {n:6d}  {rule}")
+        return 0 if res.clean else 1
+    return 0
+
+
+def cmd_bitcell(args) -> int:
+    from dataclasses import asdict
+
+    from engram.char.bitcell import monte_carlo, simulate
+
+    if args.mc:
+        res = monte_carlo(args.mc, args.corner if args.corner.endswith("_mm")
+                          else args.corner + "_mm", args.vdd, args.temp)
+        for k in ("hold_snm", "read_snm", "write_margin", "read_current_ua"):
+            m = res[k]
+            print(f"{k:16s} mean {m['mean']:.4f}  sigma {m['sigma']:.4f}  "
+                  f"mean-3sigma {m['mean_minus_3sigma']:.4f}  min {m['min']:.4f}")
+    else:
+        res = asdict(simulate(args.corner, args.vdd, args.temp))
+        print(json.dumps(res, indent=1))
+    if args.json:
+        Path(args.json).write_text(json.dumps(res, indent=1))
+    return 0
+
+
+def cmd_kdrc(args) -> int:
+    from engram.verify.klayout import run_drc
+
+    res = run_drc(args.gds, args.top, args.report or Path(args.gds).with_suffix(".lyrdb"),
+                  sram_exclude=not args.no_sram_rules)
+    print(f"{args.top}: {res.total} violations")
+    for rule, n in res.categories.most_common():
+        print(f"  {n:6d}  {rule}")
+    return 0 if res.clean else 1
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="engram", description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -107,8 +169,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("gds")
     p.add_argument("top")
     p.add_argument("--style", default="drc(full)")
-    p.add_argument("--policy", choices=["full", "openram", "openram-flat"], default="full",
-                   help="openram = read and black-box cells exactly as OpenRAM v1.2.50 does")
+    p.add_argument("--policy", default="full",
+                   choices=["full", "flat", "foundry-mag", "openram", "openram-flat"],
+                   help="flat = flatten everything first; openram = OpenRAM v1.2.50's method")
     p.add_argument("--json")
     p.set_defaults(fn=cmd_drc)
 
@@ -124,6 +187,30 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("lef")
     p.add_argument("--macro")
     p.set_defaults(fn=cmd_lef)
+
+    p = sub.add_parser("array", help="generate a foundry-cell bitcell array GDS (M1)")
+    p.add_argument("size", help="ROWSxCOLS core size, e.g. 65x65")
+    p.add_argument("--pad", action="store_true", help="round rows/cols up to odd")
+    p.add_argument("--out")
+    p.add_argument("--drc", action="store_true", help="run KLayout DRC on the result")
+    p.add_argument("--lvs", action="store_true", help="run array LVS (Magic + netgen)")
+    p.set_defaults(fn=cmd_array)
+
+    p = sub.add_parser("bitcell", help="ngspice bitcell SNM / write margin / read current")
+    p.add_argument("--corner", default="tt")
+    p.add_argument("--vdd", type=float, default=1.8)
+    p.add_argument("--temp", type=float, default=27.0)
+    p.add_argument("--mc", type=int, default=0, help="Monte Carlo samples (mismatch)")
+    p.add_argument("--json")
+    p.set_defaults(fn=cmd_bitcell)
+
+    p = sub.add_parser("kdrc", help="KLayout SKY130 DRC (SRAM-aware deck) on a GDS")
+    p.add_argument("gds")
+    p.add_argument("top")
+    p.add_argument("--report")
+    p.add_argument("--no-sram-rules", action="store_true",
+                   help="check SRAM core cells against logic rules (expect many errors)")
+    p.set_defaults(fn=cmd_kdrc)
 
     p = sub.add_parser("baseline", help="build a reference macro with another generator")
     p.add_argument("kind", choices=["openram", "fakeram"])

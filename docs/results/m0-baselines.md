@@ -47,7 +47,7 @@ exactly this with `--policy openram` (policy copied from OpenRAM's SKY130 tech c
 
 | Macro | Engram, OpenRAM method (`drc(fast)`, black-boxed) | Engram, `drc(full)`, black-boxed | Engram, `drc(full)`, nothing hidden |
 |---|---|---|---|
-| OpenRAM 1 KB (256 x 32) | **0** (matches OpenRAM's own 0) | 74 (nwell.4 taps; nwell/deep-nwell overlap) | ~1.08 M, 36 rule categories, almost all inside the foundry cells |
+| OpenRAM 1 KB (256 x 32) | **0** (matches OpenRAM's own 0) | 74 (nwell.4 taps; nwell/deep-nwell overlap) | ~1.08 M, 36 rule categories (M1 correction: the bare bitcell array alone gives 1.25 M, so these are foundry-cell errors, and this whole-macro figure is suspect; re-measured in M2) |
 | OpenRAM 4 KB (512 x 64) | **0** | 186 (nwell.4, LU.2.1, LU.3, nwell.5a) | not run (hours; the 1 KB result already shows the pattern) |
 
 (Counts are Magic's `drc count total`; the per-rule box counts in the JSON reports are larger

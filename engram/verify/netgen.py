@@ -37,6 +37,24 @@ def parse_lvs_report(text: str) -> LvsResult:
     )
 
 
+def strip_shorted_devices(text: str) -> tuple[str, int]:
+    """Comment out X devices whose drain and source are the same net.
+
+    The foundry SRAM cells contain gate-over-diffusion structures that extract as MOSFETs
+    with drain = source (two per bitcell, one per column end). They carry no current, and
+    the reference cell netlists comment them out. Callers must check the returned count
+    against the number they expect so that a real layout short cannot hide here."""
+    out, n = [], 0
+    for line in text.splitlines():
+        f = line.split()
+        if f and f[0][0] in "Xx" and len(f) >= 6 and "sky130_fd_pr__" in line and f[1] == f[3]:
+            out.append("*" + line)
+            n += 1
+        else:
+            out.append(line)
+    return "\n".join(out) + "\n", n
+
+
 def run_lvs(layout_spice: str | Path, layout_top: str, schem_spice: str | Path,
             schem_top: str, env: Env | None = None, timeout: int = 7200) -> LvsResult:
     env = env or find_env()

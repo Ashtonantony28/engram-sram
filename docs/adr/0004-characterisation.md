@@ -26,8 +26,11 @@ be trustworthy, and baselines (OpenRAM) characterise with their own methods and 
   0 errors with `--policy openram --style "drc(fast)"`; the same black-boxing in `drc(full)`
   gives 74 errors (nwell.4 tap and nwell/deep-nwell overlap, probably because the taps live
   inside the black-boxed cells; to be confirmed in M1), and a fully flattened `drc(full)`
-  check gives about 1.08 million, almost all inside the foundry cells, whose SRAM rules the
-  open Magic deck does not fully encode.
+  check gave about 1.08 million. In M1 the bare 1 KB bitcell array alone gave 1.25 million
+  flat drc(full) errors, for OpenRAM's array and for Engram's identical one (within 0.02%),
+  so the errors are foundry-cell errors; since that is more than the M0 whole-macro figure,
+  the M0 flat number is suspect and is re-measured on the full macro in M2. Magic's full deck has no SRAM core
+  rule set, so arrays are signed off with KLayout's SRAM-aware sky130A_mr deck (ADR 0005).
 
 ## Consequences
 Every number in reports carries its corner and method. A trimmed-vs-full mismatch above 3%

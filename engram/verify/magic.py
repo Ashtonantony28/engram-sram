@@ -72,6 +72,11 @@ class DrcPolicy:
     flatglob: tuple[str, ...] = ()
     blackbox_cells: tuple[str, ...] = ()
     abstract_dir: Path | None = None
+    flatten_top: bool = False  # flatten the whole hierarchy before DRC (definitive check)
+    # (glob, directory): after GDS->mag, any written cell matching glob is replaced by the
+    # .mag of the same name in directory, if present. Used to check foundry cells from their
+    # native Magic views rather than from GDS (ADR 0001 / M1 results).
+    overrides: tuple[tuple[str, Path], ...] = ()
 
 
 def openram_policy(abstract_dir: str | Path | None = None, blackbox: bool = True,
@@ -95,12 +100,25 @@ def openram_policy(abstract_dir: str | Path | None = None, blackbox: bool = True
     )
 
 
+def foundry_mag_policy(mag_dir: str | Path | None = None, flatten: bool = True) -> DrcPolicy:
+    """Sign-off policy for arrays of SkyWater SRAM cells: foundry cells are checked from
+    their native Magic views (OpenRAM's mag_lib copy of sky130_fd_bd_sram), then the whole
+    layout is flattened and checked in drc(full). Nothing is black-boxed."""
+    if mag_dir is None:
+        from engram.baselines.openram import OPENRAM_SRC
+
+        mag_dir = OPENRAM_SRC / "technology/sky130/mag_lib"
+    return DrcPolicy("foundry-mag" + ("-flat" if flatten else ""), flatten_top=flatten,
+                     overrides=(("sky130_fd_bd_sram__*", Path(mag_dir)),))
+
+
 def gds_to_mag_script(gds: Path, top: str, policy: DrcPolicy) -> str:
     globs = "".join(f"gds flatglob {g}\n" for g in policy.flatglob)
-    ro = "" if policy.flatglob else "gds readonly true\n"
+    # No `gds readonly`: read-only cells are not written by `writeall`, so a later
+    # `load -dereference` would silently find empty sub-cells.
     return f"""drc off
 gds warning default
-{globs}{ro}gds flatten true
+{globs}gds flatten true
 gds ordering true
 gds read {gds}
 load {top}
@@ -110,11 +128,12 @@ quit -noprompt
 """
 
 
-def drc_script(top: str, style: str = "drc(full)") -> str:
+def drc_script(top: str, style: str = "drc(full)", flatten: bool = False) -> str:
+    flat = f"flatten {top}_engram_flat\nload {top}_engram_flat\n" if flatten else ""
     return f"""drc off
 load {top} -dereference
 cellname delete \\(UNNAMED\\)
-select top cell
+{flat}select top cell
 expand
 drc style {style}
 drc euclidean on
@@ -153,13 +172,20 @@ def run_drc(gds: str | Path, top: str, style: str = "drc(full)",
     with tempfile.TemporaryDirectory(prefix="engram_drc_") as d:
         work = Path(d)
         log = _run_magic(gds_to_mag_script(gds, top, policy), env, work, timeout)
+        import fnmatch
+
+        for pattern, directory in policy.overrides:
+            for f in work.glob("*.mag"):
+                src = Path(directory) / f.name
+                if fnmatch.fnmatch(f.stem, pattern) and src.exists():
+                    shutil.copy(src, f)
         for cell in policy.blackbox_cells:
             src = (policy.abstract_dir or Path()) / f"{cell}.mag"
             if (work / f"{cell}.mag").exists():
                 if not src.exists():
                     raise FileNotFoundError(f"abstract view missing for black-box cell {src}")
                 shutil.copy(src, work / f"{cell}.mag")
-        log += _run_magic(drc_script(top, style), env, work, timeout)
+        log += _run_magic(drc_script(top, style, policy.flatten_top), env, work, timeout)
     res = parse_drc_log(log, top, f"{style}, policy={policy.name}")
     return res
 

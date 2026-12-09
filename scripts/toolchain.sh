@@ -32,9 +32,9 @@ log "netgen"; build_tcl_tool netgen https://github.com/RTimothyEdwards/netgen.gi
 
 log "SKY130A PDK ($PDK_HASH)"
 # The volare CLI needs the GitHub API, which the container proxy refuses; release assets work.
-if [ ! -f "$PDK_ROOT/sky130A/libs.tech/magic/sky130A.magicrc" ]; then
+if [ ! -f "$PDK_ROOT/sky130A/libs.tech/magic/sky130A.magicrc" ] || [ ! -d "$PDK_ROOT/sky130A/libs.ref/sky130_fd_pr" ]; then
   tmp=$(mktemp -d)
-  for a in common sky130_fd_sc_hd; do
+  for a in common sky130_fd_sc_hd sky130_fd_pr; do
     curl -sSfL -o "$tmp/$a.tar.zst" \
       "https://github.com/efabless/volare/releases/download/sky130-$PDK_HASH/$a.tar.zst"
     tar --zstd -xf "$tmp/$a.tar.zst" -C "$PDK_ROOT"
