@@ -30,8 +30,9 @@ def _licon_rows(y0: float, y1: float, enc: float) -> list[float]:
 
 
 def mos(kind: str, w: float, l: float = 0.15, nf: int = 1, *,  # noqa: E741
-        sd: list[str] | None = None, g: str = "g", b: str | None = None,
-        gate: str = "top", contacts: list[bool] | None = None, name: str = "mos") -> Cell:
+        sd: list[str] | None = None, g: str | list[str] = "g", b: str | None = None,
+        gate: str | list[str] = "top", contacts: list[bool] | None = None,
+        name: str = "mos") -> Cell:
     """kind 'n' or 'p'; w is the width of one finger. sd lists the net of each of the nf+1
     source/drain regions (default alternating s/d). contacts[i] False leaves region i
     uncontacted (a series-stack internal node shared by two gates)."""
@@ -74,38 +75,49 @@ def mos(kind: str, w: float, l: float = 0.15, nf: int = 1, *,  # noqa: E741
         c.terminals[f"sd{i}"] = c.add("li1", lx, ly0, lx + R.LICON, ly1)
 
     # gates
-    ext_lo, ext_hi = -R.POLY_EXT, w + R.POLY_EXT
-    if gate in ("top", "bottom"):
-        sd_li_top = max(r.y1 for k, r in c.terminals.items() if k.startswith("sd"))
-        y_lic = R.snap(sd_li_top + R.LI_S)  # poly licon bottom, keeps li spacing
-        sp = R.PLICON_PDIFF_S if kind == "p" else R.PLICON_DIFF_S
-        y_lic = max(y_lic, R.snap(w + sp))
+    sd_li_top = max(r.y1 for k, r in c.terminals.items() if k.startswith("sd"))
+    sp = R.PLICON_PDIFF_S if kind == "p" else R.PLICON_DIFF_S
+    y_lic_top = max(R.snap(sd_li_top + R.LI_S), R.snap(w + sp))
+
+    def pad(x0: float, x1: float, side: str) -> tuple[float, float, object]:
+        """Poly bar + licons + npc + li over [x0, x1] on `side`; returns poly y-span."""
+        y_lic = y_lic_top
         bar0 = R.snap(y_lic - R.POLY_ENC_LICON_1)
         bar1 = R.snap(y_lic + R.LICON + R.POLY_ENC_LICON_1)
-        x0 = gx[0]
-        x1 = gx[-1] + l
-        pad = R.LICON + 2 * R.POLY_ENC_LICON
-        if x1 - x0 < pad:
+        need = R.LICON + 2 * R.POLY_ENC_LICON
+        if x1 - x0 < need:
             mid = (x0 + x1) / 2
-            x0, x1 = R.snap(mid - pad / 2), R.snap(mid + pad / 2)
+            x0, x1 = R.snap(mid - need / 2), R.snap(mid + need / 2)
         lic_x = _licon_rows(x0, x1, R.POLY_ENC_LICON)
-        if gate == "bottom":  # mirror the bar below the diffusion
+        if side == "bottom":  # mirror below the diffusion
             bar0, bar1 = R.snap(w - bar1), R.snap(w - bar0)
             y_lic = R.snap(w - y_lic - R.LICON)
-            ext_lo = bar0
-        else:
-            ext_hi = bar1
         c.add("poly", x0, bar0, x1, bar1)
         for xx in lic_x:
             c.add("licon1", xx, y_lic, xx + R.LICON, y_lic + R.LICON)
         c.add("npc", R.snap(lic_x[0] - R.NPC_ENC_PLICON), R.snap(y_lic - R.NPC_ENC_PLICON),
               R.snap(lic_x[-1] + R.LICON + R.NPC_ENC_PLICON),
               R.snap(y_lic + R.LICON + R.NPC_ENC_PLICON))
-        c.terminals["g"] = c.add("li1", R.snap(lic_x[0] - R.LI_ENC_LICON_1), y_lic,
-                                 R.snap(lic_x[-1] + R.LICON + R.LI_ENC_LICON_1),
-                                 y_lic + R.LICON)
+        li = c.add("li1", R.snap(lic_x[0] - R.LI_ENC_LICON_1), y_lic,
+                   R.snap(lic_x[-1] + R.LICON + R.LI_ENC_LICON_1), y_lic + R.LICON)
+        return bar0, bar1, li
+
+    sides = gate if isinstance(gate, list) else [gate] * nf
+    gnets = g if isinstance(g, list) else [g] * nf
+    ext = [[-R.POLY_EXT, w + R.POLY_EXT] for _ in range(nf)]
+    if isinstance(gate, list):  # one pad per finger
+        for k in range(nf):
+            if sides[k] in ("top", "bottom"):
+                b0, b1, li = pad(gx[k], gx[k] + l, sides[k])
+                c.terminals[f"g{k}"] = li
+                ext[k][0 if sides[k] == "bottom" else 1] = b0 if sides[k] == "bottom" else b1
+    elif gate in ("top", "bottom"):
+        b0, b1, li = pad(gx[0], gx[-1] + l, gate)
+        c.terminals["g"] = li
+        for k in range(nf):
+            ext[k][0 if gate == "bottom" else 1] = b0 if gate == "bottom" else b1
     for k in range(nf):
-        c.add("poly", gx[k], ext_lo, gx[k] + l, ext_hi)
+        c.add("poly", gx[k], ext[k][0], gx[k] + l, ext[k][1])
         c.terminals[f"gate{k}"] = c.rects[-1]
 
     # implant and well
@@ -117,6 +129,6 @@ def mos(kind: str, w: float, l: float = 0.15, nf: int = 1, *,  # noqa: E741
         c.add("nwell", -e, -e, width + e, w + e)
 
     for k in range(nf):
-        c.devices.append(Device(MODELS[kind], sd[k + 1], g, sd[k], b, w, l))
+        c.devices.append(Device(MODELS[kind], sd[k + 1], gnets[k], sd[k], b, w, l))
     c.terminals["diff"] = c.rects[0]
     return c
