@@ -44,6 +44,9 @@ def test_lvs_parser():
     assert parse_lvs_report("...\nCircuits match uniquely.\n").unique
     bad = parse_lvs_report("Netlists do not match.\n")
     assert not bad.match
+    # tail of netgen's real report on OpenRAM's 1 KB SKY130 macro (M0 results sec. 4)
+    real = parse_lvs_report((FIX / "netgen_mismatch_tail.txt").read_text())
+    assert not real.match
 
 
 def test_tech_grid():

@@ -1,6 +1,6 @@
 # Engram: an open SKY130 SRAM memory compiler you can sign off
 
-**Status:** APPROVED 2026-12-08 with the recommendations in sec. 12 (D1-D7). No project code yet and no repo; a toolchain feasibility spike was run on 2026-12-08 (sec. 9.1).
+**Status:** APPROVED 2026-12-08 with the recommendations in sec. 12 (D1-D7). **M0 done 2026-12-09** (local repo + `engram.bundle` here; results in the repo at `docs/results/m0-baselines.md`). GitHub repo not created yet. DFFRAM baseline blocked (sec. 9.1).
 **Date:** 2026-12-07, revised 2026-12-08 after fact-check and spike
 **Working name:** Engram (a memory trace in the brain; rename freely)
 
@@ -163,7 +163,7 @@ All open source, all in the container; nothing runs on your laptop.
 
 ### 9.1 Feasibility spike (2026-12-08)
 
-Done in the cloud container to check the plan before approval. Worked: PDK download (sec. 9 route), Magic 8.3.711 and netgen built from source, ngspice 42 and KLayout 0.28.16 from apt, OpenRAM v1.2.50 source with its SKY130 cell libraries installed (260+ cells each in gds/mag/sp/maglef), the foundry bitcell loaded and DRC-checked in Magic (result above in sec. 5). Not done: an actual OpenRAM macro compile, because the container's safety check paused running the downloaded OpenRAM compiler; that run is the first task of M0 and needs your OK for running third-party EDA code in the container. Disk and cores are fine (4 cores, ~60 GB free).
+Done in the cloud container to check the plan before approval. Worked: PDK download (sec. 9 route), Magic 8.3.711 and netgen built from source, ngspice 42 and KLayout 0.28.16 from apt, OpenRAM v1.2.50 source with its SKY130 cell libraries installed (260+ cells each in gds/mag/sp/maglef), the foundry bitcell loaded and DRC-checked in Magic (result above in sec. 5). An OpenRAM compile was first paused by the container's safety check; after your approval (2026-12-09) M0 ran OpenRAM for 1 KB and 512 x 64. DFFRAM could not be built: its Nix flake downloads GitHub archives that the container proxy refuses. Disk and cores are fine (4 cores, ~60 GB free).
 
 **Compute estimate:** the container has 4 cores and no GPU, which is fine: nothing here needs a GPU. Characterising one macro at 3 corners with 7 x 7 tables is several hundred trimmed-netlist transients at roughly 10-60 s each, so about 2-6 hours per macro; Monte Carlo runs are similar. Long jobs checkpoint and `--fill` only the missing points, because container restarts kill long sims (lesson from Fulcrum). Full-sweep characterisation runs overnight. No paid cloud is needed.
 

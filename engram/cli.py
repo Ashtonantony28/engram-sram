@@ -81,7 +81,8 @@ def cmd_baseline(args) -> int:
     if args.kind == "openram":
         from engram.baselines.openram import run_openram
 
-        r = run_openram(req, args.work)
+        extra = None if args.with_checks else {"check_lvsdrc": False}
+        r = run_openram(req, args.work, extra=extra)
         print(f"OpenRAM {req.name}: rc={r.returncode} ok={r.ok} log={r.log}")
         return 0 if r.ok else 1
     from engram.baselines.fakeram import run_fakeram
@@ -130,6 +131,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--write-size", type=int, default=8)
     p.add_argument("--name", default="")
     p.add_argument("--work", default="build/baselines")
+    p.add_argument("--with-checks", action="store_true",
+                   help="let OpenRAM run its own DRC/LVS (LVS of 1 KB took 41 min in M0)")
     p.set_defaults(fn=cmd_baseline)
 
     args = ap.parse_args(argv)
