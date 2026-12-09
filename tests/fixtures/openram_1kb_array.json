@@ -1,0 +1,29 @@
+{
+ "cells": 17748,
+ "counts": {
+  "openram_sp_cell_opt1_replica": 33,
+  "openram_sp_cell_opt1a_noblcon": 129,
+  "openram_sp_cell_opt1a_replica": 33,
+  "sram_sp_cell_opt1": 4257,
+  "sram_sp_cell_opt1a": 4128,
+  "sram_sp_colend": 130,
+  "sram_sp_colend_cent": 64,
+  "sram_sp_colend_p_cent": 65,
+  "sram_sp_colenda": 130,
+  "sram_sp_colenda_cent": 64,
+  "sram_sp_colenda_p_cent": 65,
+  "sram_sp_corner": 1,
+  "sram_sp_cornera": 2,
+  "sram_sp_cornerb": 1,
+  "sram_sp_rowend": 66,
+  "sram_sp_rowenda": 66,
+  "sram_sp_wlstrap": 4160,
+  "sram_sp_wlstrap_p": 2178,
+  "sram_sp_wlstrapa": 64,
+  "sram_sp_wlstrapa_p": 2112
+ },
+ "sha256": "b2d216876807c30af897f6c1f66b86a9ff416c11296d175386008846c9e27c56",
+ "source": "OpenRAM v1.2.50 sky130_sram_1kbytes_1rw_32x256_8_sky130_capped_replica_bitcell_array",
+ "rows": 65,
+ "cols": 129
+}
