@@ -136,7 +136,14 @@ Total: roughly 5 to 6 months part-time. **M0-M6 alone is a complete, credible co
 - **SpikeMesh:** its 8 KB of synapse weights, today 8 OpenRAM tiles, in MacroMind's SpikeMesh design.
 - Deliverable: a table per design comparing OpenRAM vs Engram on macro count, die area, GRT wirelength, WNS and power, all from the MacroMind/ORFS harness, with the same flow settings and seeds. Fewer, larger Engram macros are allowed where the explorer shows they win; the table says which shapes were used.
 
-**Stretch (after M8, each needs your OK):** register-file compiler mode (DFFRAM-style standard cells for tiny sizes, with an automatic crossover point, which is what commercial vendors do), 1R1W 8T dual-port, a second PDK (GF180MCU or IHP SG13G2), a small macro on a Tiny Tapeout shuttle (D5).
+
+**Scope extension E1-E4 (added 2026-12-09 at the user's request to raise the ambition; committed scope, not stretch).** These are features commercial memory compilers ship:
+- **E1 Register-file mode with automatic crossover.** For small requests, generate a standard-cell (sky130_fd_sc_hd latch/flop) register file in the DFFRAM style, signed off with the same harness. `engram compile` picks SRAM or RF from a measured area/delay/energy crossover table, as vendors do. Lands with M7 (needs the flow), crossover table in M8.
+- **E2 1R1W dual-port.** A separate read port (8T cell from logic-rule devices, ADR 0001 fallback path, or a time-multiplexed 6T double-pumped variant if 8T density is poor). Target users: Vortex-V's register file and SpikeMesh's concurrent spike/weight access. Lands after M6 as M6b.
+- **E3 BIST and ECC.** Optional March C- memory BIST controller (RTL + hardened with the macro or beside it) and optional SECDED ECC (Hsiao code) that widens the array and adds encode/decode logic; Verilog model and cocotb tests cover error injection. Lands with M5 (Verilog/cocotb) and M7 (hardening).
+- **E4 Array-level yield.** Extend M1's 3-sigma Monte Carlo to the ~5-6 sigma per cell a 64 Kbit array needs, using importance sampling (mean-shift) checked against brute-force MC at 3-4 sigma; report read/write failure probability and array yield vs VDD (minimum VDD). Lands with M3/M6.
+
+**Stretch (after M8, each needs your OK):** a second PDK (GF180MCU or IHP SG13G2), a small macro on a Tiny Tapeout shuttle (D5).
 
 ## 8. Links to your other projects
 

@@ -28,7 +28,8 @@ class LvsResult:
 def parse_lvs_report(text: str) -> LvsResult:
     unique = "Circuits match uniquely" in text
     match = unique or bool(re.search(r"Circuits match correctly|Netlists match", text))
-    bad = bool(re.search(r"Netlists do not match|Circuits do not match", text))
+    bad = bool(re.search(r"Netlists do not match|Circuits do not match|failed pin matching",
+                         text))
     return LvsResult(
         match=match and not bad,
         unique=unique and not bad,
