@@ -1,0 +1,164 @@
+[
+ {
+  "cell": "engram_wl_driver",
+  "metric": "b->wl rise",
+  "corner": "tt",
+  "vdd": 1.8,
+  "temp": 25.0,
+  "load": "256 columns",
+  "value_ps": 315.3023
+ },
+ {
+  "cell": "engram_wl_driver",
+  "metric": "b->wl fall",
+  "corner": "tt",
+  "vdd": 1.8,
+  "temp": 25.0,
+  "load": "256 columns",
+  "value_ps": 330.1735
+ },
+ {
+  "cell": "engram_wl_driver",
+  "metric": "wl slew 10-90",
+  "corner": "tt",
+  "vdd": 1.8,
+  "temp": 25.0,
+  "load": "256 columns",
+  "value_ps": 457.4446
+ },
+ {
+  "cell": "engram_precharge",
+  "metric": "en_b->bl 90% (from 0)",
+  "corner": "tt",
+  "vdd": 1.8,
+  "temp": 25.0,
+  "load": "128 rows",
+  "value_ps": 299.3696
+ },
+ {
+  "cell": "engram_write_driver",
+  "metric": "en->bl 10% (write 0)",
+  "corner": "tt",
+  "vdd": 1.8,
+  "temp": 25.0,
+  "load": "128 rows",
+  "value_ps": 558.4199
+ },
+ {
+  "cell": "engram_sense_amp",
+  "metric": "en->dout (dV 100 mV)",
+  "corner": "tt",
+  "vdd": 1.8,
+  "temp": 25.0,
+  "load": "10 fF, dout settles to 1.80 V",
+  "value_ps": 409.1812
+ },
+ {
+  "cell": "engram_wl_driver",
+  "metric": "b->wl rise",
+  "corner": "ss",
+  "vdd": 1.6,
+  "temp": 100.0,
+  "load": "256 columns",
+  "value_ps": 522.9187
+ },
+ {
+  "cell": "engram_wl_driver",
+  "metric": "b->wl fall",
+  "corner": "ss",
+  "vdd": 1.6,
+  "temp": 100.0,
+  "load": "256 columns",
+  "value_ps": 534.949
+ },
+ {
+  "cell": "engram_wl_driver",
+  "metric": "wl slew 10-90",
+  "corner": "ss",
+  "vdd": 1.6,
+  "temp": 100.0,
+  "load": "256 columns",
+  "value_ps": 704.9436
+ },
+ {
+  "cell": "engram_precharge",
+  "metric": "en_b->bl 90% (from 0)",
+  "corner": "ss",
+  "vdd": 1.6,
+  "temp": 100.0,
+  "load": "128 rows",
+  "value_ps": 424.8994
+ },
+ {
+  "cell": "engram_write_driver",
+  "metric": "en->bl 10% (write 0)",
+  "corner": "ss",
+  "vdd": 1.6,
+  "temp": 100.0,
+  "load": "128 rows",
+  "value_ps": 1058.1039999999998
+ },
+ {
+  "cell": "engram_sense_amp",
+  "metric": "en->dout (dV 100 mV)",
+  "corner": "ss",
+  "vdd": 1.6,
+  "temp": 100.0,
+  "load": "10 fF, dout settles to 1.60 V",
+  "value_ps": 690.038
+ },
+ {
+  "cell": "engram_wl_driver",
+  "metric": "b->wl rise",
+  "corner": "ff",
+  "vdd": 1.95,
+  "temp": -40.0,
+  "load": "256 columns",
+  "value_ps": 210.6301
+ },
+ {
+  "cell": "engram_wl_driver",
+  "metric": "b->wl fall",
+  "corner": "ff",
+  "vdd": 1.95,
+  "temp": -40.0,
+  "load": "256 columns",
+  "value_ps": 230.2095
+ },
+ {
+  "cell": "engram_wl_driver",
+  "metric": "wl slew 10-90",
+  "corner": "ff",
+  "vdd": 1.95,
+  "temp": -40.0,
+  "load": "256 columns",
+  "value_ps": 318.5907
+ },
+ {
+  "cell": "engram_precharge",
+  "metric": "en_b->bl 90% (from 0)",
+  "corner": "ff",
+  "vdd": 1.95,
+  "temp": -40.0,
+  "load": "128 rows",
+  "value_ps": 208.5501
+ },
+ {
+  "cell": "engram_write_driver",
+  "metric": "en->bl 10% (write 0)",
+  "corner": "ff",
+  "vdd": 1.95,
+  "temp": -40.0,
+  "load": "128 rows",
+  "value_ps": 371.1436
+ },
+ {
+  "cell": "engram_sense_amp",
+  "metric": "en->dout (dV 100 mV)",
+  "corner": "ff",
+  "vdd": 1.95,
+  "temp": -40.0,
+  "load": "10 fF, dout settles to 1.95 V",
+  "value_ps": 273.6835
+ }
+]
